@@ -72,7 +72,7 @@ reviews:
         trigger a panic. Require honest-proof compatibility plus deterministic
         tests for incomplete rounds, extra rounds, wrong evaluation counts, and
         inconsistent claims.
-    - path: "dp-crypto/src/transcript/**/*.rs"
+    - path: "dp-crypto/src/**/transcript/**/*.rs"
       instructions: |
         Flag challenge derivation before required commitments, unvalidated
         prover data entering the transcript, or changes to valid-proof domain
