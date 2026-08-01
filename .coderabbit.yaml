@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+
+early_access: false
+tone_instructions: |
+  Review as security-sensitive Rust cryptography code. Prioritize verifier
+  soundness, malformed-proof totality, Fiat-Shamir transcript compatibility,
+  bounded work, and deterministic adversarial tests. Keep findings concise,
+  concrete, and limited to changed behavior.
+
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  review_details: true
+  changed_files_summary: true
+  poem: false
+  review_status: true
+  commit_status: true
+  fail_commit_status: true
+  collapse_walkthrough: true
+  sequence_diagrams: false
+  estimate_code_review_effort: true
+  assess_linked_issues: false
+  related_issues: false
+  related_prs: false
+  suggested_labels: false
+  suggested_reviewers: false
+  enable_prompt_for_ai_agents: true
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    auto_pause_after_reviewed_commits: 5
+    drafts: false
+    base_branches:
+      - "^review-base/.*$"
+    labels: []
+    ignore_title_keywords:
+      - WIP
+      - DO NOT MERGE
+    ignore_usernames:
+      - "dependabot[bot]"
+      - "coderabbitai[bot]"
+      - qodo-code-review
+  path_filters:
+    - .coderabbit.yaml
+    - .pr_agent.toml
+    - REVIEW.md
+    - .github/**
+    - Cargo.toml
+    - Cargo.lock
+    - "**/Cargo.toml"
+    - "**/src/**"
+    - "**/tests/**"
+    - "!target/**"
+    - "!**/*.key"
+    - "!**/*.pem"
+  path_instructions:
+    - path: "**/src/**/*.rs"
+      instructions: |
+        Treat serialized proofs, proof dimensions, round counts, evaluation
+        vectors, and transcript inputs as hostile. Flag proof-controlled
+        panics, unchecked indexing, silent iterator truncation, expensive work
+        before arity validation, partial transcript mutation on rejected data,
+        and changes that alter the transcript for valid proofs. Prefer typed
+        errors and narrow propagation over catch_unwind or broad refactors.
+    - path: "dp-crypto/src/sumcheck/**/*.rs"
+      instructions: |
+        Check exact sumcheck round counts and final evaluation arity before any
+        indexing or verifier-state transition. Confirm malformed or truncated
+        proofs return a typed error through the public verifier API and cannot
+        trigger a panic. Require honest-proof compatibility plus deterministic
+        tests for incomplete rounds, extra rounds, wrong evaluation counts, and
+        inconsistent claims.
+    - path: "dp-crypto/src/**/transcript/**/*.rs"
+      instructions: |
+        Flag challenge derivation before required commitments, unvalidated
+        prover data entering the transcript, or changes to valid-proof domain
+        separation and challenge order.
+    - path: "Cargo.toml"
+      instructions: |
+        Review cryptographic dependency sources, revisions, branches, features,
+        and workspace membership for intentionality and reproducibility.
+    - path: "Cargo.lock"
+      instructions: |
+        Flag unrelated dependency drift and verify every changed git revision
+        matches the manifest and stated compatibility target.
+    - path: ".github/**"
+      instructions: |
+        Do not accept CI that hides verifier panics, permits tests to pass after
+        aborting early, or omits focused malformed-proof regressions.
+    - path: ".coderabbit.yaml"
+      instructions: |
+        Check this file against the current CodeRabbit v2 schema. Keep fork-only
+        review bases enabled and avoid rules unrelated to this repository.
+    - path: "REVIEW.md"
+      instructions: |
+        Keep Qodo guidance specific to cryptographic verifier behavior, stable
+        enough for repeated use, and free of generic style rules already
+        enforced by Rust tooling.
+
+chat:
+  auto_reply: false

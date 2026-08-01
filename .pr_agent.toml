@@ -1,0 +1,24 @@
+[github_app]
+pr_commands = [
+  "/agentic_describe",
+  "/agentic_review"
+]
+
+[review_agent]
+comments_location_policy = "both"
+inline_comments_severity_threshold = 2
+issues_user_guidelines = """
+Review this as security-sensitive Rust cryptography code. Treat every proof and
+every proof-derived dimension as untrusted. Prioritize verifier soundness,
+typed malformed-proof rejection, Fiat-Shamir ordering, exact length and round
+validation, bounded work before validation, and deterministic adversarial
+tests. Apply the repository's REVIEW.md instructions. Avoid style comments
+unless they hide correctness or availability risk.
+"""
+compliance_user_guidelines = """
+Public verification APIs must return errors rather than panic on malformed
+proofs. Validate proof-controlled lengths and dimensions before indexing,
+allocation, transcript mutation, or exponential work. Do not use catch_unwind
+as the production fix. Preserve transcript behavior for valid proofs and add a
+negative regression through the public verifier boundary for semantic changes.
+"""
